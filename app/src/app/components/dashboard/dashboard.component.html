@@ -1,0 +1,101 @@
+<div class="d-flex flex-column min-vh-100 dashboard-gradient">
+  <div class="d-flex flex-grow-1">
+    <main class="flex-grow-1">
+      <div class="container-fluid py-3">
+        <div>
+          <div class="row g-4 mb-4" *ngIf="!isEditorFlag">
+            <div class="col-12 col-md-6 col-xl-4">
+              <div class="card dashboard-card card-hover-soft rounded-3 position-relative h-100">
+                <div class="card-body d-flex align-items-center position-relative">
+                  <div class="bg-light rounded-3 d-flex align-items-center justify-content-center square-48">
+                    <i class="bi bi-tags text-secondary fs-5"></i>
+                  </div>
+                  <div class="ms-3">
+                    <div class="fw-bold fs-4 mb-0">1</div>
+                    <div class="text-muted">Elige una categoría (área en la que te vas a capacitar).</div>
+                  </div>
+                  <i class="bi bi-chevron-right text-muted ms-auto"></i>
+                  <a routerLink="/usuario/categoria" class="stretched-link"></a>
+                </div>
+              </div>
+            </div>
+            <div class="col-12 col-md-6 col-xl-4">
+              <div class="card dashboard-card card-hover-soft rounded-3 position-relative h-100">
+                <div class="card-body d-flex align-items-center position-relative">
+                  <div class="bg-light rounded-3 d-flex align-items-center justify-content-center square-48">
+                    <i class="bi bi-list-check text-secondary fs-5"></i>
+                  </div>
+                  <div class="ms-3">
+                    <div class="fw-bold fs-4 mb-0">2</div>
+                    <div class="text-muted">Completa las tareas de esa categoría.</div>
+                  </div>
+                  <i class="bi bi-chevron-right text-muted ms-auto"></i>
+                  <a routerLink="/usuario/categoria" class="stretched-link"></a>
+                </div>
+              </div>
+            </div>
+            <div class="col-12 col-md-6 col-xl-4">
+              <div class="card dashboard-card card-hover-soft rounded-3 position-relative h-100">
+                <div class="card-body d-flex align-items-center position-relative">
+                  <div class="bg-light rounded-3 d-flex align-items-center justify-content-center square-48">
+                    <i class="bi bi-clipboard-check text-secondary fs-5"></i>
+                  </div>
+                  <div class="ms-3">
+                    <div class="fw-bold fs-4 mb-0">3</div>
+                    <div class="text-muted">Realiza los tests para obtener logros.</div>
+                  </div>
+                  <i class="bi bi-chevron-right text-muted ms-auto"></i>
+                  <a routerLink="/usuario/logro" class="stretched-link"></a>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="row" *ngIf="isEditorFlag">
+            <div class="col-12">
+              <div class="card dashboard-card card-hover card-hover-move guide-card rounded-3" data-bs-toggle="collapse"
+                data-bs-target="#editorGuideText" aria-controls="editorGuideText" aria-expanded="false" role="button"
+                tabindex="0">
+                <div class="card-body">
+                  <div>
+                    <span class="label-overline label-overline--primary">
+                      <i class="bi bi-info-circle me-1"></i>
+                      Guía del editor
+                    </span>
+                  </div>
+                  <div class="fw-semibold d-flex align-items-center justify-content-between">
+                    <span>¿Cómo usar el panel del editor?</span>
+                    <i class="bi bi-chevron-down guide-chevron"></i>
+                  </div>
+                  <div id="editorGuideText" class="collapse text-muted mt-1">
+                    <p class="mb-2">Prepara el aprendizaje por <strong>categoría</strong> y publica contenido en este
+                      orden:</p>
+                    <ol class="mb-2">
+                      <li><strong>Empresas y Categorías</strong>: crea empresas (por nombre) y luego
+                        categorías/subcategorías asignadas a la empresa.</li>
+                      <li><strong>Contenido</strong>:
+                        <ul class="mb-1">
+                          <li>🎥 Videos (se ven antes del test)</li>
+                          <li>📄 Artículos (lectura previa)</li>
+                        </ul>
+                      </li>
+                      <li><strong>Evaluación y progreso</strong>:
+                        <ul class="mb-1">
+                          <li>📝 Tests: asócialos a la categoría y mantenlos activos</li>
+                          <li>✅ Checklist: tareas tipo “Ver video… / Leer artículo… / Realizar test…”</li>
+                          <li>🏅 Logros: se otorgan automáticamente al aprobar el test</li>
+                        </ul>
+                      </li>
+                    </ol>
+                    <p class="mb-0">El usuario navega por categoría: ve videos/artículos, completa la checklist y realiza
+                      el test; al aprobar obtiene su logro.</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </main>
+  </div>
+</div>

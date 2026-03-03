@@ -1,0 +1,41 @@
+<div (mouseleave)="resetPath()">
+    <button class="trigger" type="button" (click)="toggle($event)">
+      <span>{{ selectedSig()?.label || placeholder }}</span>
+    </button>
+    <div class="panels" *ngIf="open()">
+      <div class="panel root">
+        <ul>
+          <li class="item"
+              *ngFor="let it of itemsSig(); let idx = index"
+              [class.disabled]="it.disabled"
+              (mouseenter)="onHover(0, idx, $event)"
+              (click)="$event.stopPropagation(); onSelect(it)">
+            <div class="left">
+              <span class="label">{{ it.label }}</span>
+            </div>
+            <svg class="chev" *ngIf="it.children?.length" viewBox="0 0 20 20" fill="currentColor">
+              <path fill-rule="evenodd"
+                    d="M7.21 14.77a.75.75 0 010-1.06L10.94 10 7.21 6.29a.75.75 0 111.06-1.06l4.24 4.24a.75.75 0 010 1.06l-4.24 4.24a.75.75 0 01-1.06 0z"
+                    clip-rule="evenodd" />
+            </svg>
+          </li>
+        </ul>
+      </div>
+      <ng-container *ngFor="let group of panels(); let level = index">
+        <div class="panel" *ngIf="group?.length" [style.left.px]="getLeft(level)" [style.top.px]="topOffsets()[level] || 0">
+          <ul>
+            <li class="item"
+                *ngFor="let it of group; let idx = index"
+                [class.disabled]="it.disabled"
+                (mouseenter)="onHover(level + 1, idx, $event)"
+                (click)="$event.stopPropagation(); onSelect(it)">
+              <div class="left">
+                <span class="label">{{ it.label }}</span>
+              </div>
+            </li>
+          </ul>
+        </div>
+      </ng-container>
+    </div>
+  </div>
+  

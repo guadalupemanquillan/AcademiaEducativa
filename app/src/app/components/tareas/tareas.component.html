@@ -1,0 +1,85 @@
+<div class="card shadow-sm mx-4">
+  <div class="card-header bg-primary-subtle text-primary-emphasis d-flex justify-content-between align-items-center">
+    <h5 class="mb-0">
+      Tareas por Usuario
+    </h5>
+  </div>
+  <div class="card-body">
+    <div *ngIf="!loading && auth.role === 'editor'">
+      <div class="d-flex align-items-center flex-wrap gap-2 mb-3">
+        <div class="filter-inline">
+          <label class="form-label" for="buscarUsuarioTareas">UsuarioId (opcional):</label>
+          <div class="position-relative">
+            <input id="buscarUsuarioTareas" class="form-control search-input" placeholder="UsuarioId" title="Filtrar por usuario" [(ngModel)]="usuarioId" (ngModelChange)="page = 1; cargarTareas()">
+          </div>
+        </div>
+      </div>
+      <div class="w-100 border-top border-1 border-secondary-subtle shadow-sm my-3"></div>
+      <div class="row g-3">
+        <div class="col-12" *ngFor="let usuario of usuariosTareasFiltrados">
+          <div class="card border-0 shadow-sm">
+            <div class="card-body p-3">
+              <div class="d-flex justify-content-between align-items-center">
+                <div class="d-flex align-items-center gap-3">
+                  <div class="brand-bg circle-40 d-flex align-items-center justify-content-center">
+                    <span class="text-white fw-bold">{{ usuario.nombreUsuario.charAt(0).toUpperCase() }}</span>
+                  </div>
+                  <div>
+                    <h6 class="mb-0">{{ usuario.nombreUsuario }}</h6>
+                    <small class="text-muted">{{ usuario.totalTareas }} tarea{{ usuario.totalTareas !== 1 ? 's' : '' }}
+                      completada{{ usuario.totalTareas !== 1 ? 's' : '' }}</small>
+                  </div>
+                </div>
+                <button class="btn btn-brand fw-semibold" (click)="toggleExpansion(usuario)"
+                  [attr.aria-expanded]="usuario.expanded">
+                  <i class="bi" [class.bi-chevron-down]="!usuario.expanded"
+                    [class.bi-chevron-up]="usuario.expanded"></i>
+                  {{ usuario.expanded ? 'Ocultar' : 'Ver más' }}
+                </button>
+              </div>
+              <div *ngIf="usuario.expanded" class="mt-3">
+                <div class="table-responsive">
+                  <table class="table table-sm table-borderless">
+                    <thead class="table-light">
+                      <tr>
+                        <th class="text-muted small">Tarea</th>
+                        <th class="text-muted small text-end">Fecha</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr *ngFor="let tarea of usuario.tareas">
+                        <td>
+                          <span class="badge bg-success">
+                            {{ tarea.tareaCompletada || 'Sin nombre' }}
+                          </span>
+                        </td>
+                        <td class="text-end">
+                          <small class="text-muted">
+                            {{ tarea.createdAt ? (tarea.createdAt | date:'dd/MM/yyyy HH:mm') : 'Sin fecha' }}
+                          </small>
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div *ngIf="usuariosTareasFiltrados.length === 0" class="text-center py-4">
+        <i class="bi bi-inbox text-muted icon-48"></i>
+        <p class="text-muted mt-2">Aún no hay tareas registradas</p>
+      </div>
+      <div class="mt-2">
+        <app-paginator
+          [page]="page"
+          [limit]="limit"
+          [total]="total"
+          [pageSizeOptions]="[12,24,48]"
+          (pageChange)="page = $event; cargarTareas()"
+          (limitChange)="limit = $event; page = 1; cargarTareas()"></app-paginator>
+      </div>
+    </div>
+  </div>
+</div>

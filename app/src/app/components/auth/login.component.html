@@ -1,0 +1,76 @@
+<div class="login-container d-flex align-items-center justify-content-center min-vh-100">
+  <div class="login-card">
+    <div class="text-center mb-4">
+      <div class="logo-container">
+        <img src="/assets/favicon.ico" alt="Logo" class="logo-img" />
+      </div>
+      <h2 class="welcome-title">Bienvenido</h2>
+      <p class="welcome-subtitle">Inicia sesión para continuar</p>
+    </div>
+
+    <div *ngIf="errorMessage" class="error-alert" role="alert">
+      <i class="fa-solid fa-exclamation-triangle me-2"></i>
+      {{ errorMessage }}
+    </div>
+
+    <form [formGroup]="loginForm" (ngSubmit)="login()" novalidate class="login-form">
+      <div class="form-group">
+        <div class="input-container">
+          <div class="input-icon">
+            <i class="fa-solid fa-user"></i>
+          </div>
+          <input
+            type="text"
+            formControlName="username"
+            placeholder="Usuario"
+            class="form-input"
+            autocomplete="username"
+            aria-label="Usuario"
+          />
+        </div>
+        <div
+          *ngIf="loginForm.get('username')?.invalid && loginForm.get('username')?.touched"
+          class="error-message"
+        >
+          Usuario es requerido
+        </div>
+      </div>
+
+      <div class="form-group">
+        <div class="input-container">
+          <div class="input-icon">
+            <i class="fa-solid fa-lock"></i>
+          </div>
+          <input
+            #passwordInput
+            type="password"
+            formControlName="password"
+            placeholder="Contraseña"
+            class="form-input"
+            autocomplete="current-password"
+            aria-label="Contraseña"
+          />
+          <button
+            type="button"
+            class="password-toggle"
+            (click)="passwordInput.type = (passwordInput.type === 'password' ? 'text' : 'password')"
+            [attr.aria-label]="passwordInput.type === 'password' ? 'Mostrar contraseña' : 'Ocultar contraseña'"
+          >
+            <i class="fa-solid" [ngClass]="passwordInput.type === 'password' ? 'fa-eye' : 'fa-eye-slash'"></i>
+          </button>
+        </div>
+        <div
+          *ngIf="loginForm.get('password')?.invalid && loginForm.get('password')?.touched"
+          class="error-message"
+        >
+          Contraseña es requerida
+        </div>
+      </div>
+
+      <button type="submit" class="login-button" [disabled]="loginForm.invalid || loading">
+        <span *ngIf="loading" class="spinner"></span>
+        {{ loading ? 'Ingresando...' : 'Ingresar' }}
+      </button>
+    </form>
+  </div>
+</div>

@@ -1,0 +1,9 @@
+# Ignorar dependencias instaladas
+node_modules/
+
+# Ignorar carpeta específica (front/browser)
+front/browser/
+
+# Ignorar archivo de configuración de entorno (sensible)
+.env
+

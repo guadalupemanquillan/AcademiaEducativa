@@ -1,0 +1,276 @@
+<div class="card shadow-sm mx-4">
+  <div class="card-header bg-primary-subtle text-primary-emphasis d-flex justify-content-between align-items-center">
+    <div>
+      <h5 class="mb-0" *ngIf="tipo">
+        {{ getTituloTipo() }}
+      </h5>
+      <h5 class="mb-0" *ngIf="!tipo">
+        Contenido de Categoría
+      </h5>
+    </div>
+    <div class="badge bg-primary fs-6" *ngIf="tipo && total > 0">
+      {{ total }} {{ total === 1 ? 'elemento' : 'elementos' }}
+    </div>
+  </div>
+  <div class="card-body">
+    <div *ngIf="categoria" class="mb-3">
+      <p class="text-muted mb-0">
+        Categoría: <strong>{{ categoria.nombre }}</strong>
+      </p>
+    </div>
+
+  <!-- Loading -->
+  <div class="row" *ngIf="loading">
+    <div class="col-12">
+      <div class="d-flex justify-content-center align-items-center py-5">
+        <div class="spinner-border text-primary" role="status">
+          <span class="visually-hidden">Cargando...</span>
+        </div>
+        <span class="ms-3">Cargando contenido...</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Resumen de contenido (cuando no hay tipo específico) -->
+  <div class="row" *ngIf="!loading && !tipo">
+    <div class="col-12">
+      <div class="row g-4">
+        <!-- Card Tests -->
+        <div class="col-md-6 col-lg-3">
+          <div class="card shadow-sm border-0 h-100 user-select-none" (click)="navegarATipo('tests')">
+            <div class="card-body text-center">
+              <div class="mb-3">
+                <i class="bi bi-clipboard-check display-4 text-primary"></i>
+              </div>
+              <h5 class="card-title">Tests</h5>
+              <p class="card-text text-muted">
+                {{ resumenContenido.tests.total }} {{ resumenContenido.tests.total === 1 ? 'test' : 'tests' }} disponible{{ resumenContenido.tests.total !== 1 ? 's' : '' }}
+              </p>
+              <div class="d-grid">
+                <button class="btn btn-brand fw-semibold d-flex justify-content-center align-items-center">
+                  <span>Ver Tests</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card Videos -->
+        <div class="col-md-6 col-lg-3">
+          <div class="card shadow-sm border-0 h-100 user-select-none" (click)="navegarATipo('videos')">
+            <div class="card-body text-center">
+              <div class="mb-3">
+                <i class="bi bi-camera-video display-4 text-primary"></i>
+              </div>
+              <h5 class="card-title">Videos</h5>
+              <p class="card-text text-muted">
+                {{ resumenContenido.videos.total }} {{ resumenContenido.videos.total === 1 ? 'video' : 'videos' }} disponible{{ resumenContenido.videos.total !== 1 ? 's' : '' }}
+              </p>
+              <div class="d-grid">
+                <button class="btn btn-brand fw-semibold d-flex justify-content-center align-items-center">
+                  <span>Ver Videos</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <!-- Card Artículos -->
+        <div class="col-md-6 col-lg-3">
+          <div class="card shadow-sm border-0 h-100 user-select-none" (click)="navegarATipo('articulos')">
+            <div class="card-body text-center">
+              <div class="mb-3">
+                <i class="bi bi-journal-text display-4 text-primary"></i>
+              </div>
+              <h5 class="card-title">Artículos</h5>
+              <p class="card-text text-muted">
+                {{ resumenContenido.articulos.total }} {{ resumenContenido.articulos.total === 1 ? 'artículo' : 'artículos' }} disponible{{ resumenContenido.articulos.total !== 1 ? 's' : '' }}
+              </p>
+              <div class="d-grid">
+                <button class="btn btn-brand fw-semibold d-flex justify-content-center align-items-center">
+                  <span>Ver Artículos</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <!-- Card Avance de tus tareas -->
+        <div class="col-md-6 col-lg-3">
+          <div class="card shadow-sm border-0 h-100 user-select-none" (click)="navegarATipo('todos')">
+            <div class="card-body text-center">
+              <div class="mb-3">
+                <i class="bi bi-graph-up display-4 text-primary"></i>
+              </div>
+              <h5 class="card-title">Avance de tus tareas</h5>
+              <p class="card-text text-muted">
+                {{ resumenContenido.todos.total }} {{ resumenContenido.todos.total === 1 ? 'tarea' : 'tareas' }} disponible{{ resumenContenido.todos.total !== 1 ? 's' : '' }}
+              </p>
+              <div class="d-grid">
+                <button class="btn btn-brand fw-semibold d-flex justify-content-center align-items-center">
+                  <span>Ver Avance</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <!-- No content -->
+  <div class="row" *ngIf="!loading && tipo && contenido.length === 0">
+    <div class="col-12">
+      <div class="text-center py-5">
+        <i class="bi bi-inbox display-1 text-muted"></i>
+        <h4 class="mt-3 text-muted">No hay contenido disponible</h4>
+        <p class="text-muted">
+          No se encontraron {{ getTituloTipo().toLowerCase() }} en esta categoría.
+        </p>
+      </div>
+    </div>
+  </div>
+  <!-- Content Grid -->
+  <div class="row" *ngIf="!loading && contenido.length > 0">
+    <div class="col-12">
+      <div class="row g-4">
+        <!-- Tests -->
+        <ng-container *ngIf="tipo === 'tests'">
+          <div class="col-md-6 col-lg-4" *ngFor="let test of contenido; trackBy: trackByIndex">
+          <div class="card h-100 shadow-sm">
+            <div class="card-body">
+              <h5 class="card-title">{{ test.titulo || test.nombre }}</h5>
+              <p class="card-text text-muted" *ngIf="test.descripcion">
+                {{ test.descripcion | slice:0:100 }}{{ test.descripcion.length > 100 ? '...' : '' }}
+              </p>
+              <div class="d-flex justify-content-between align-items-center">
+                <small class="text-muted">
+                  <i class="bi bi-clock"></i>
+                  {{ test.duracion || 'Sin duración' }}
+                </small>
+                <span class="badge bg-success" *ngIf="test.activo">Activo</span>
+                <span class="badge bg-secondary" *ngIf="!test.activo">Inactivo</span>
+              </div>
+            </div>
+            <div class="card-footer bg-transparent">
+              <button class="btn btn-primary btn-sm w-100">
+                <i class="bi bi-play-circle"></i> Realizar Test
+              </button>
+            </div>
+          </div>
+        </div>
+        </ng-container>
+        <!-- Videos -->
+        <ng-container *ngIf="tipo === 'videos'">
+          <div class="col-md-6 col-lg-4" *ngFor="let video of contenido; trackBy: trackByIndex">
+          <div class="card h-100 shadow-sm">
+            <div class="card-body">
+              <h5 class="card-title">{{ video.titulo || video.nombre }}</h5>
+              <p class="card-text text-muted" *ngIf="video.descripcion">
+                {{ video.descripcion | slice:0:100 }}{{ video.descripcion.length > 100 ? '...' : '' }}
+              </p>
+              <div class="d-flex justify-content-between align-items-center">
+                <small class="text-muted">
+                  <i class="bi bi-clock"></i>
+                  {{ video.duracion || 'Sin duración' }}
+                </small>
+                <span class="badge bg-success" *ngIf="video.activo">Activo</span>
+                <span class="badge bg-secondary" *ngIf="!video.activo">Inactivo</span>
+              </div>
+            </div>
+            <div class="card-footer bg-transparent">
+              <button class="btn btn-primary btn-sm w-100">
+                <i class="bi bi-play-circle"></i> Ver Video
+              </button>
+            </div>
+          </div>
+        </div>
+        </ng-container>
+        <!-- Artículos -->
+        <ng-container *ngIf="tipo === 'articulos'">
+          <div class="col-md-6 col-lg-4" *ngFor="let articulo of contenido; trackBy: trackByIndex">
+          <div class="card h-100 shadow-sm">
+            <div class="card-body">
+              <h5 class="card-title">{{ articulo.titulo }}</h5>
+              <p class="card-text text-muted" *ngIf="articulo.texto">
+                {{ articulo.texto | slice:0:100 }}{{ articulo.texto.length > 100 ? '...' : '' }}
+              </p>
+              <div class="d-flex justify-content-between align-items-center">
+                <small class="text-muted">
+                  <i class="bi bi-person"></i>
+                  {{ articulo.autor || 'Autor no especificado' }}
+                </small>
+                <small class="text-muted">
+                  <i class="bi bi-calendar"></i>
+                  {{ articulo.createdAt | date:'short' }}
+                </small>
+              </div>
+            </div>
+            <div class="card-footer bg-transparent">
+              <button class="btn btn-primary btn-sm w-100">
+                <i class="bi bi-book"></i> Leer Artículo
+              </button>
+            </div>
+          </div>
+        </div>
+        </ng-container>
+        <!-- Avance de tareas -->
+        <ng-container *ngIf="tipo === 'todos'">
+          <div class="col-md-6 col-lg-4" *ngFor="let todo of contenido; trackBy: trackByIndex">
+          <div class="card h-100 shadow-sm">
+            <div class="card-body">
+              <h5 class="card-title">{{ todo.titulo || todo.nombre }}</h5>
+              <p class="card-text text-muted" *ngIf="todo.descripcion">
+                {{ todo.descripcion | slice:0:100 }}{{ todo.descripcion.length > 100 ? '...' : '' }}
+              </p>
+              <div class="d-flex justify-content-between align-items-center">
+                <small class="text-muted">
+                  <i class="bi bi-calendar"></i>
+                  {{ todo.fechaVencimiento | date:'short' }}
+                </small>
+                <span class="badge" 
+                      [class.bg-success]="todo.completado" 
+                      [class.bg-warning]="!todo.completado">
+                  {{ todo.completado ? 'Completado' : 'Pendiente' }}
+                </span>
+              </div>
+            </div>
+            <div class="card-footer bg-transparent">
+              <button class="btn btn-primary btn-sm w-100">
+                <i class="bi bi-graph-up"></i> Ver Progreso
+              </button>
+            </div>
+          </div>
+        </div>
+        </ng-container>
+        <!-- Tareas -->
+        <ng-container *ngIf="tipo === 'tareas'">
+          <div class="col-md-6 col-lg-4" *ngFor="let tarea of contenido; trackBy: trackByIndex">
+          <div class="card h-100 shadow-sm">
+            <div class="card-body">
+              <h5 class="card-title">{{ tarea.titulo || tarea.nombre }}</h5>
+              <p class="card-text text-muted" *ngIf="tarea.descripcion">
+                {{ tarea.descripcion | slice:0:100 }}{{ tarea.descripcion.length > 100 ? '...' : '' }}
+              </p>
+              <div class="d-flex justify-content-between align-items-center">
+                <small class="text-muted">
+                  <i class="bi bi-calendar"></i>
+                  {{ tarea.fechaVencimiento | date:'short' }}
+                </small>
+                <span class="badge" 
+                      [class.bg-success]="tarea.completada" 
+                      [class.bg-warning]="!tarea.completada">
+                  {{ tarea.completada ? 'Completada' : 'Pendiente' }}
+                </span>
+              </div>
+            </div>
+            <div class="card-footer bg-transparent">
+              <button class="btn btn-primary btn-sm w-100">
+                <i class="bi bi-list-task"></i> Ver Tarea
+              </button>
+            </div>
+          </div>
+        </div>
+        </ng-container>
+      </div>
+    </div>
+  </div>
+  </div>
+</div>

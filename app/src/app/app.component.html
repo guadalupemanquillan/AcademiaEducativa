@@ -1,0 +1,12 @@
+<div *ngIf="showLayout" class="d-flex align-items-stretch min-vh-100">
+  <app-sidebar></app-sidebar>
+  <main class="flex-grow-1" [ngClass]="{ 'dashboard-gradient': isDashboard }">
+    <app-navbar></app-navbar>
+    <router-outlet></router-outlet>
+  </main>
+  
+</div>
+
+<router-outlet *ngIf="!showLayout"></router-outlet>
+
+

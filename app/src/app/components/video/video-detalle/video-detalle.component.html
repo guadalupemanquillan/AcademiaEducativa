@@ -1,0 +1,21 @@
+<div class="container py-3">
+  <button class="btn btn-link" (click)="volver()" title="Volver">
+    <i class="bi bi-arrow-left"></i> Volver
+  </button>
+
+  <div class="card shadow-sm mt-2">
+    <div class="card-header bg-primary-subtle text-primary-emphasis d-flex justify-content-between align-items-center">
+      <h5 class="mb-0">{{ video?.titulo || 'Video' }}</h5>
+    </div>
+    <div class="card-body">
+      <div class="ratio ratio-16x9 mb-3">
+        <div id="yt-player-detail"></div>
+      </div>
+      <div class="d-flex justify-content-end">
+        <button class="btn btn-success" [disabled]="!video || !ended" (click)="marcarVisto()">
+          Marcar visto
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

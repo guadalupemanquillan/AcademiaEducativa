@@ -1,0 +1,108 @@
+<aside class="sidebar p-3">
+  <!-- Menú -->
+  <nav class="nav nav-pills flex-column mb-3">
+    <!-- Menú principal -->
+    <a *ngFor="let item of filteredMenu; let i = index" class="nav-link d-flex align-items-center" [routerLink]="item.route"
+      routerLinkActive="active" #rla="routerLinkActive" [routerLinkActiveOptions]="{ exact: true }">
+      <i class="bi me-2" [ngClass]="item.icon"></i>
+      <span>{{ item.label }}</span>
+    </a>
+
+    <!-- Categorías para usuarios -->
+    <div *ngIf="authService.role === 'usuario' && categorias.length > 0" class="mt-1">
+      <!-- Botón principal de Categorías -->
+      <a class="nav-link d-flex align-items-center justify-content-between categoria-main-header" 
+         [routerLink]="['/usuario/categoria']"
+         routerLinkActive="active"
+         (click)="toggleCategorias()"
+         [class.expanded]="categoriasExpanded">
+        <div class="d-flex align-items-center">
+          <i class="bi bi-tags me-2"></i>
+          <span class="fw-semibold">Categorías</span>
+        </div>
+        <i class="bi" [ngClass]="categoriasExpanded ? 'bi-chevron-down' : 'bi-chevron-right'"></i>
+      </a>
+      
+      <!-- Contenedor desplegable de categorías -->
+      <div class="categorias-dropdown" [class.show]="categoriasExpanded">
+        <!-- Lista de categorías -->
+        <div *ngFor="let categoria of categorias" class="categoria-item mb-1">
+          <div class="nav-link d-flex align-items-center justify-content-between categoria-header" 
+               [class.expanded]="categoria.expanded"
+               (click)="toggleCategoria(categoria)">
+            <a class="d-flex align-items-center text-decoration-none flex-grow-1" 
+               [routerLink]="['/usuario/categoria', categoria.id]"
+               routerLinkActive="active"
+               (click)="$event.stopPropagation()">
+              <span>{{ categoria.nombre }}</span>
+            </a>
+            <i class="bi categoria-toggle" 
+               [ngClass]="categoria.expanded ? 'bi-chevron-down' : 'bi-chevron-right'"></i>
+          </div>
+          
+          <!-- Submenú de la categoría -->
+          <div class="submenu" [class.show]="categoria.expanded">
+            <!-- Subcategorías como elemento del menú -->
+            <div *ngIf="categoria.subcategorias && categoria.subcategorias.length > 0" class="mb-1">
+              <div class="nav-link submenu-item d-flex align-items-center justify-content-between" 
+                   [class.expanded]="categoria.subcategoriasExpanded"
+                   (click)="toggleSubcategoriasSeccion(categoria)">
+                <div class="d-flex align-items-center flex-grow-1">
+                  <i class="bi bi-folder-fill me-2"></i>
+                  <span>Subcategorías</span>
+                </div>
+                <i class="bi" 
+                   [ngClass]="categoria.subcategoriasExpanded ? 'bi-chevron-down' : 'bi-chevron-right'"></i>
+              </div>
+              
+              <!-- Lista de subcategorías -->
+              <div class="submenu-subcategorias" [class.show]="categoria.subcategoriasExpanded">
+                <div *ngFor="let subcategoria of categoria.subcategorias" class="subcategoria-item mb-1">
+                  <div class="nav-link submenu-item d-flex align-items-center justify-content-between" 
+                       [class.expanded]="subcategoria.expanded"
+                       (click)="toggleSubcategoria(subcategoria)">
+                    <div class="d-flex align-items-center flex-grow-1">
+                      <i class="bi bi-folder me-2"></i>
+                      <span>{{ subcategoria.nombre }}</span>
+                    </div>
+                    <i class="bi" 
+                       [ngClass]="subcategoria.expanded ? 'bi-chevron-down' : 'bi-chevron-right'"></i>
+                  </div>
+                  
+                  <!-- Submenú de la subcategoría -->
+                  <div class="submenu submenu-nested" [class.show]="subcategoria.expanded">
+                    <a *ngFor="let item of subcategoria.items" 
+                       class="nav-link submenu-item submenu-item-nested d-flex align-items-center" 
+                       [routerLink]="item.route"
+                       routerLinkActive="active">
+                      <i class="bi me-2" [ngClass]="item.icon"></i>
+                      <span>{{ item.label }}</span>
+                      <span *ngIf="item.count" class="badge bg-secondary ms-auto">{{ item.count }}</span>
+                    </a>
+                  </div>
+                </div>
+              </div>
+            </div>
+            
+            <!-- Items directos de la categoría -->
+            <a *ngFor="let item of categoria.items" 
+               class="nav-link submenu-item d-flex align-items-center" 
+               [routerLink]="item.route"
+               routerLinkActive="active">
+              <i class="bi me-2" [ngClass]="item.icon"></i>
+              <span>{{ item.label }}</span>
+              <span *ngIf="item.count" class="badge bg-secondary ms-auto">{{ item.count }}</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </nav>
+  
+  <hr class="mt-auto">
+  <!-- Información de sesión -->
+  <div class="small text-muted mt-4 pt-2">
+    <div>Sesión activa</div>
+    <div>Rol: <strong>{{ role || 'usuario' }}</strong></div>
+  </div>
+</aside>

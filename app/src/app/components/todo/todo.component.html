@@ -1,0 +1,138 @@
+<!-- INICIO DEL COMPONENTE -->
+<div class="card shadow-sm mx-4">
+  <div class="card-header bg-primary-subtle text-primary-emphasis d-flex justify-content-between align-items-center">
+    <h5 class="mb-0">Avance de tareas</h5>
+  </div>
+  <div class="card-body">
+    <!-- FILTROS -->
+    <div class="d-flex align-items-center flex-wrap gap-2 mb-3">
+      <div class="filter-inline">
+        <label class="form-label" for="filtroEstadoTodo">Estado:</label>
+        <app-cascading-select
+          [items]="estadoItems"
+          placeholder="Estado"
+          [(selected)]="estadoNodo"
+          (select)="onPickEstado($event)">
+        </app-cascading-select>
+      </div>
+
+      <div class="filter-inline">
+        <label class="form-label" for="filtroCategoriaTodo">Filtrar tareas por categoría:</label>
+        <app-cascading-select
+          [items]="itemsCascada"
+          placeholder="Todas las categorías"
+          [(selected)]="selectedNodo"
+          (select)="onPick($event)">
+        </app-cascading-select>
+      </div>
+
+      <div class="ms-auto">
+        <button class="btn btn-brand fw-semibold d-inline-flex align-items-center" data-bs-toggle="modal" data-bs-target="#modalCrearTodo" title="Crear nueva tarea">
+          <i class="bi bi-plus-lg me-2" aria-hidden="true"></i><span>Crear nueva tarea</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="w-100 border-top border-1 border-secondary-subtle shadow-sm my-3"></div>
+
+    <!-- TAREAS ACTIVAS -->
+    <div class="row g-4">
+      <div *ngFor="let t of todosActivos; trackBy: trackTodo" class="col-12 col-md-6 col-xl-4">
+        <div class="card dashboard-card card-hover-soft rounded-3 h-100">
+          <div class="card-body position-relative">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <div>
+                <span class="fw-semibold">{{ t.titulo }}</span>
+                <span class="badge bg-light text-dark border ms-2">{{ obtenerNombreCategoria(t.categoriaId) }}</span>
+
+                <!-- ESTADO -->
+                <ng-container *ngIf="authService.role === 'editor'">
+                  <span class="badge ms-2" [class.bg-success]="t.activo" [class.bg-secondary]="!t.activo">
+                    {{ t.activo ? 'Activo' : 'Inactivo' }}
+                  </span>
+                </ng-container>
+
+                <ng-container *ngIf="authService.role !== 'editor' && isTodoCompletado(t)">
+                  <span class="badge bg-success ms-2"><i class="bi bi-check-circle-fill me-1"></i>Completado</span>
+                </ng-container>
+              </div>
+
+              <div *ngIf="authService.role === 'editor'" class="ms-auto">
+                <button class="btn btn-link text-dark p-0 me-2" (click)="abrirEditar(t)" data-bs-toggle="modal" data-bs-target="#modalEditarTodo" title="Editar">
+                  <i class="bi bi-pencil-fill"></i>
+                </button>
+                <button class="btn btn-link text-dark p-0" (click)="confirmarEliminar(t)" title="Eliminar">
+                  <i class="bi bi-trash3-fill"></i>
+                </button>
+              </div>
+            </div>
+
+            <!-- SUBTAREAS -->
+            <ul class="list-unstyled mb-0">
+              <li *ngIf="authService.role === 'editor'" class="d-none"></li>
+              <li *ngFor="let tb of (t.tareasBase || [])" class="mb-2 d-flex align-items-center">
+                <span class="me-2" *ngIf="authService.role !== 'editor'">
+                  <i *ngIf="isTareaCompletadaPorCategoria(tb.nombreTarea, t)" class="bi bi-check-circle-fill text-success"></i>
+                  <i *ngIf="!isTareaCompletadaPorCategoria(tb.nombreTarea, t)" class="bi bi-circle text-muted"></i>
+                </span>
+                <span
+                  [class.text-decoration-line-through]="authService.role === 'editor' ? tb.completada : isTareaCompletadaPorCategoria(tb.nombreTarea, t)"
+                  [class.text-muted]="authService.role !== 'editor' && isTareaCompletadaPorCategoria(tb.nombreTarea, t)">
+                  {{ tb.nombreTarea }}
+                </span>
+              </li>
+            </ul>
+
+            <!-- ENLACE A VISTA DE USUARIO -->
+            <a *ngIf="authService.role !== 'editor'" routerLink="/usuario/todo" class="stretched-link"></a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ELIMINADO: </ng-container> sobrante -->
+
+<!-- VISTA USUARIO SI NO ES EDITOR -->
+<ng-template #userTodoView>
+  <div class="card shadow-sm mx-4">
+    <div class="card-header bg-primary-subtle text-primary-emphasis">
+      <h5 class="mb-0">Mi avance de tareas</h5>
+    </div>
+    <div class="card-body">
+      <div class="d-flex align-items-center flex-wrap gap-2 mb-3">
+        <div class="filter-inline">
+          <label class="form-label" for="categoriaSelect">Filtrar tareas por categoría:</label>
+          <app-cascading-select
+            [items]="itemsCascada"
+            placeholder="Todas las categorías"
+            [(selected)]="selectedNodo"
+            (select)="onPick($event)">
+          </app-cascading-select>
+        </div>
+      </div>
+
+      <div class="w-100 border-top border-1 border-secondary-subtle shadow-sm my-3"></div>
+
+      <!-- Sin tareas -->
+      <div *ngIf="todosActivos.length === 0" class="text-center py-5">
+        <i class="bi bi-clipboard2-data text-muted display-1"></i>
+        <h4 class="mt-3 text-muted">No hay progreso registrado</h4>
+        <p class="text-muted">No se encontraron tareas o tests disponibles para mostrar tu avance.</p>
+      </div>
+
+      <!-- Con tareas -->
+      <div *ngIf="todosActivos.length > 0" class="row g-4">
+        <div *ngFor="let t of todosActivos; trackBy: trackTodo" class="col-12 col-md-6 col-xl-4">
+          <div class="card dashboard-card card-hover-soft rounded-3 h-100">
+            <div class="card-body position-relative">
+              <!-- MISMO BLOQUE QUE ARRIBA -->
+              <div class="d-flex justify-content-between align-items-center mb-2">
+                <div>
+                  <span class="fw-semibold">{{ t.titulo }}</span>
+                  <span class="badge bg-light text-dark border ms-2">{{ obtenerNombreCategoria(t.categoriaId) }}</span>
+
+                  <ng-container *ngIf="authService.role !== 'editor' && isTodoCompletado(t)">
+                    <span class="badge bg-success ms-2"><i class="bi bi-check-circle-fill me-1"></i>Completado</span>
+                  </ng-container>

@@ -1,0 +1,228 @@
+<div class="card shadow-sm mx-4">
+  <div class="card-header bg-primary-subtle text-primary-emphasis d-flex justify-content-between align-items-center">
+    <h5 class="mb-0">
+      Categorías
+      <span *ngIf="isUserMode && userEmpresaNombre && userEmpresaNombre !== 'Sin empresa'" class="text-muted fw-normal">
+        - {{ userEmpresaNombre }}
+      </span>
+    </h5>
+  </div>
+  <div class="card-body">
+    <div class="row g-3 align-items-center mb-2">
+      <div class="col-12 col-md-4">
+        <div class="d-flex align-items-center gap-2">
+          <label class="form-label mb-0 me-2" for="filtroNombreCategoria">Buscar por nombre:</label>
+          <input type="text" id="filtroNombreCategoria" class="form-control flex-grow-1" placeholder="Nombre de categoría" [(ngModel)]="filtroNombre" (ngModelChange)="onFiltroNombreChange()" title="Buscar por nombre">
+        </div>
+      </div>
+      <div *ngIf="!isUserMode" class="col-12 col-md-4">
+        <div class="d-flex align-items-center gap-2 flex-wrap">
+          <label class="form-label mb-0 me-2 flex-shrink-0" for="filtroEmpresaCategoria">Filtrar por empresa:</label>
+          <div class="flex-grow-1" style="min-width: 0;">
+            <app-cascading-select class="d-block w-100"
+                                  [items]="empresaItems"
+                                  placeholder="Todas las empresas"
+                                  [(selected)]="empresaNodo"
+                                  (select)="onPickEmpresa($event)"
+                                  title="Todas las empresas">
+            </app-cascading-select>
+          </div>
+        </div>
+      </div>
+      <div *ngIf="!isUserMode" class="col-12 col-md-4 d-flex justify-content-md-end gap-2">
+        <button class="btn btn-outline-secondary" 
+                (click)="limpiarFiltros()" 
+                title="Limpiar filtros">
+          <i class="bi bi-x-circle me-1"></i>Limpiar
+        </button>
+        <button class="btn btn-brand fw-semibold d-inline-flex align-items-center" data-bs-toggle="modal" data-bs-target="#modalCrearCategoria" title="Crear nueva categoría">
+          <i class="bi bi-plus-lg me-2"></i><span>Crear nueva categoría</span>
+        </button>
+      </div>
+    </div>
+    <div class="w-100 border-top border-1 border-secondary-subtle shadow-sm my-3"></div>
+    <div *ngIf="categoriasPrincipales.length">
+      <h6 class="text-muted mb-3">
+        <i class="bi bi-diagram-3 me-2"></i>Vista Jerárquica de Categorías
+      </h6>
+      <div class="row g-0 mt-3 minh-400">
+        <div class="col-6 border-end">
+          <div class="p-3">
+            <h6 class="text-dark mb-3">
+              Categorías Principales
+            </h6>
+            <div class="list-group list-group-flush">
+              <div class="list-group-item border-0 border-bottom p-3 cat-item" 
+                   *ngFor="let categoria of categoriasPrincipales; trackBy: trackCategoria"
+                   (click)="toggleSubcategoriasClick(categoria)"
+                   [class.bg-light]="categoriaHover && categoriaHover._id === categoria._id">
+                <div class="d-flex align-items-center justify-content-between">
+                  <div class="flex-grow-1">
+                    <span class="fw-semibold">{{ categoria.nombre }}</span>
+                    <small class="text-muted d-block">{{ empresaNombrePorId(categoria.empresa) }}</small>
+                    <small *ngIf="getSubcategorias(categoria._id!).length" class="text-muted d-block">Tiene subcategorías</small>
+                  </div>
+                  <div class="d-flex align-items-center gap-2">
+                    <button *ngIf="isUserMode" class="btn btn-brand btn-sm" (click)="irAContenido(categoria._id); $event.stopPropagation()" title="Ver contenido de categoría">
+                      <i class="bi bi-box-arrow-up-right me-1"></i> Ver contenido
+                    </button>
+                    <span *ngIf="getSubcategorias(categoria._id!).length" 
+                          class="badge rounded-pill bg-brand">
+                      {{ getSubcategorias(categoria._id!).length }}
+                    </span>
+                    <div *ngIf="!isUserMode" class="d-flex align-items-center gap-1">
+                      <button class="btn btn-link text-dark p-0" 
+                              data-bs-toggle="modal" 
+                              data-bs-target="#modalEditarCategoria"
+                              (click)="abrirEditarCategoria(categoria)" 
+                              title="Editar">
+                        <i class="bi bi-pencil-fill"></i>
+                      </button>
+                      <button class="btn btn-link text-dark p-0" 
+                              (click)="confirmarEliminarCategoria(categoria)" 
+                              title="Eliminar">
+                        <i class="bi bi-trash3-fill"></i>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="col-6">
+          <div class="p-3">
+            <h6 class="text-dark mb-3">
+              Subcategorías
+            </h6>
+            <div *ngIf="categoriaHover as cat">
+              <ng-container *ngIf="getSubcategorias(cat._id!).length > 0; else noSubcategorias">
+                <div class="list-group list-group-flush">
+                  <div class="list-group-item border-0 border-bottom p-3 cat-item" 
+                       *ngFor="let subcat of getSubcategorias(cat._id!)">
+                    <div class="d-flex align-items-center justify-content-between">
+                      <div class="flex-grow-1">
+                        <span>{{ subcat.nombre }}</span>
+                        <small class="text-muted d-block">{{ empresaNombrePorId(subcat.empresa) }}</small>
+                      </div>
+                      <div class="d-flex align-items-center gap-1">
+                        <button *ngIf="isUserMode" class="btn btn-brand btn-sm" (click)="irAContenido(subcat._id)" title="Ver contenido de subcategoría">
+                          <i class="bi bi-box-arrow-up-right me-1"></i> Ver contenido
+                        </button>
+                        <div *ngIf="!isUserMode" class="d-flex align-items-center gap-1">
+                          <button class="btn btn-link text-dark p-0" 
+                                  data-bs-toggle="modal" 
+                                  data-bs-target="#modalEditarCategoria"
+                                  (click)="abrirEditarCategoria(subcat)" 
+                                  title="Editar">
+                            <i class="bi bi-pencil-fill"></i>
+                          </button>
+                          <button class="btn btn-link text-dark p-0" 
+                                  (click)="confirmarEliminarCategoria(subcat)" 
+                                  title="Eliminar">
+                            <i class="bi bi-trash3-fill"></i>
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </ng-container>
+              <ng-template #noSubcategorias>
+                <div class="text-muted text-center mt-5">
+                  <i class="bi bi-inbox display-1"></i>
+                  <p class="mt-2">No hay subcategorías aún para la categoría seleccionada.</p>
+                </div>
+              </ng-template>
+            </div>
+            <div *ngIf="!categoriaHover" class="text-muted text-center mt-5">
+              <i class="bi bi-arrow-left-circle fs-1"></i>
+              <p class="mt-2">Haz click en una categoría para ver sus subcategorías</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<div *ngIf="!isUserMode" class="modal fade" id="modalCrearCategoria" tabindex="-1" data-bs-backdrop="static">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">Crear Categoría</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"
+          id="crearCategoriaCerrarBtn"></button>
+      </div>
+      <div class="modal-body">
+        <div class="mb-3">
+          <label class="form-label">Empresa <span class="text-danger">*</span></label>
+          <select class="form-select" [(ngModel)]="nuevaCategoria.empresa" (ngModelChange)="onEmpresaChange()" title="Seleccionar empresa" required>
+            <option [ngValue]="''">Seleccionar empresa</option>
+            <option *ngFor="let e of empresas" [ngValue]="e.nombre">{{ e.nombre }}</option>
+          </select>
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Nombre <span class="text-danger">*</span></label>
+          <input class="form-control" [(ngModel)]="nuevaCategoria.nombre" placeholder="Nombre de la categoría" title="Nombre de la categoría" required>
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Categoría Padre</label>
+          <select class="form-select" [(ngModel)]="nuevaCategoria.categoriaPadre" title="Seleccionar categoría padre" [disabled]="!nuevaCategoria.empresa">
+            <option [ngValue]="null">Ninguna (Categoría Principal)</option>
+            <option *ngFor="let cat of categoriasPorEmpresa" [ngValue]="cat._id">{{ cat.nombre }}</option>
+          </select>
+          <small class="text-muted" *ngIf="!nuevaCategoria.empresa">Primero debe seleccionar una empresa</small>
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Jerarquía</label>
+          <input type="number" class="form-control" [(ngModel)]="nuevaCategoria.jerarquia" placeholder="Jerarquía" title="Jerarquía">
+          <small class="text-muted">0 es la jerarquía más alta.</small>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+        <button type="button" class="btn btn-primary" (click)="crearCategoria()">Crear</button>
+      </div>
+    </div>
+  </div>
+</div>
+<div *ngIf="!isUserMode" class="modal fade" id="modalEditarCategoria" tabindex="-1" data-bs-backdrop="static">
+  <div class="modal-dialog">
+    <div class="modal-content" *ngIf="categoriaEditar as c">
+      <div class="modal-header">
+        <h5 class="modal-title">Editar Categoría</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"
+          id="editarCategoriaCerrarBtn"></button>
+      </div>
+      <div class="modal-body">
+        <div class="mb-3">
+          <label class="form-label">Empresa <span class="text-danger">*</span></label>
+          <select class="form-select" [(ngModel)]="c.empresa" (ngModelChange)="onEmpresaChangeEdit(c)" title="Seleccionar empresa" required>
+            <option [ngValue]="''">Seleccionar empresa</option>
+            <option *ngFor="let e of empresas" [ngValue]="e.nombre">{{ e.nombre }}</option>
+          </select>
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Nombre <span class="text-danger">*</span></label>
+          <input class="form-control" [(ngModel)]="c.nombre" placeholder="Nombre de la categoría" title="Nombre de la categoría" required>
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Categoría Padre</label>
+          <select class="form-select" [(ngModel)]="c.categoriaPadre" title="Seleccionar categoría padre" [disabled]="!c.empresa">
+            <option [ngValue]="null">Ninguna (Categoría Principal)</option>
+            <option *ngFor="let cat of getCategoriasPadrePorEmpresa(c.empresa || '')" [ngValue]="cat._id">{{ cat.nombre }}</option>
+          </select>
+          <small class="text-muted" *ngIf="!c.empresa">Primero debe seleccionar una empresa</small>
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Jerarquía</label>
+          <input type="number" class="form-control" [(ngModel)]="c.jerarquia" placeholder="Jerarquía" title="Jerarquía">
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+        <button type="button" class="btn btn-primary" (click)="guardarEdicionCategoria()">Guardar</button>
+      </div>
+    </div>
+  </div>
+</div>

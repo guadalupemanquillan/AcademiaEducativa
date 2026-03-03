@@ -1,0 +1,137 @@
+<div class="row g-0">
+  <div class="col-12 px-0" *ngIf="!loading && authService.role === 'editor'">
+    <div class="card shadow-sm mx-4">
+      <div class="card-header bg-primary-subtle text-primary-emphasis">
+        <h5 class="mb-0">Logros por Usuario</h5>
+      </div>
+      <div class="card-body">
+        <div class="d-flex align-items-center flex-wrap gap-2 mb-3">
+          <div class="filter-inline">
+            <label class="form-label mb-0" for="buscarLogroUsuario">Buscar por nombre de logro:</label>
+            <div class="position-relative">
+              <input id="buscarLogroUsuario" class="form-control search-input" placeholder="Texto a buscar" title="Buscar" [(ngModel)]="q" (ngModelChange)="page = 1; cargarLogros()">
+            </div>
+          </div>
+        </div>
+        <div class="w-100 border-top border-1 border-secondary-subtle shadow-sm my-3"></div>
+        <div class="row g-3">
+          <div class="col-12" *ngFor="let usuario of usuariosLogros">
+            <div class="card border-0 shadow-sm">
+              <div class="card-body p-3">
+                <div class="d-flex justify-content-between align-items-center">
+                  <div class="d-flex align-items-center gap-3">
+                    <div class="brand-bg circle-40 d-flex align-items-center justify-content-center">
+                      <span class="text-white fw-bold">{{ usuario.nombreUsuario.charAt(0).toUpperCase() }}</span>
+                    </div>
+                    <div>
+                      <h6 class="mb-0">{{ usuario.nombreUsuario }}</h6>
+                      <small class="text-muted">{{ usuario.totalLogros }} logro{{ usuario.totalLogros !== 1 ? 's' : ''
+                        }} obtenido{{ usuario.totalLogros !== 1 ? 's' : '' }}</small>
+                    </div>
+                  </div>
+                  <button class="btn btn-brand fw-semibold" (click)="toggleExpansion(usuario)"
+                    [attr.aria-expanded]="usuario.expanded">
+                    <i class="bi" [class.bi-chevron-down]="!usuario.expanded"
+                      [class.bi-chevron-up]="usuario.expanded"></i>
+                    {{ usuario.expanded ? 'Ocultar' : 'Ver más' }}
+                  </button>
+                </div>
+                <div *ngIf="usuario.expanded" class="mt-3">
+                  <div class="row row-cols-2 row-cols-md-3 row-cols-lg-4 row-cols-xl-6 g-4">
+                    <div class="col" *ngFor="let logro of usuario.logros; trackBy: trackLogro">
+                      <div class="d-flex flex-column align-items-center text-center p-2 badge-item">
+                        <button type="button" class="badge-circle-96 btn btn-light rounded-circle d-flex align-items-center justify-content-center shadow-sm">
+                          <img *ngIf="logro.iconoUrl" [src]="logro.iconoUrl" alt="icono" class="icon-64">
+                          <i *ngIf="!logro.iconoUrl" class="bi bi-trophy fs-2 text-secondary"></i>
+                        </button>
+                        <div class="small mt-2 w-100 fw-semibold text-2lines" [title]="logro.nombre">{{ logro.nombre }}</div>
+                        <div class="d-flex align-items-center gap-2 mt-1">
+                          <button class="btn btn-link text-dark p-0" data-bs-toggle="modal"
+                            data-bs-target="#modalEditarLogro" (click)="abrirEditarLogro(logro)" title="Editar">
+                            <i class="bi bi-pencil-fill"></i>
+                          </button>
+                          <button class="btn btn-link text-dark p-0" (click)="confirmarEliminarLogro(logro)" title="Eliminar">
+                            <i class="bi bi-trash3-fill"></i>
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div *ngIf="usuariosLogros.length === 0" class="text-center py-4">
+          <i class="bi bi-trophy text-muted icon-48"></i>
+          <p class="text-muted mt-2">No hay logros registrados</p>
+        </div>
+        <div class="mt-2">
+          <app-paginator
+            [page]="page"
+            [limit]="limit"
+            [total]="total"
+            [pageSizeOptions]="[12,24,48]"
+            (pageChange)="page = $event; cargarLogros()"
+            (limitChange)="limit = $event; page = 1; cargarLogros()"></app-paginator>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-12 px-2" *ngIf="!loading && authService.role !== 'editor'">
+    <div class="card shadow-sm mx-3 mt-4 position-relative">
+      <div class="card-header bg-primary-subtle text-primary-emphasis">
+        <h5 class="mb-0">Tus logros obtenidos</h5>
+      </div>
+      <div class="card-body position-relative">
+        <div class="row row-cols-2 row-cols-md-3 row-cols-lg-4 row-cols-xl-6 g-4">
+          <div class="col" *ngFor="let logro of logros; trackBy: trackLogro">
+            <div class="d-flex flex-column align-items-center text-center p-2 badge-item">
+              <button type="button" 
+                      class="badge-circle-96 btn btn-light rounded-circle d-flex align-items-center justify-content-center shadow-sm"
+                      [class.achievement-celebrate]="isLogroCelebrating(logro)"
+                      (click)="celebrateAchievement(logro)"
+                      [disabled]="isLogroCelebrating(logro)">
+                <img *ngIf="logro.iconoUrl" [src]="logro.iconoUrl" alt="icono" class="icon-64">
+                <i *ngIf="!logro.iconoUrl" class="bi bi-trophy fs-2 text-secondary"></i>
+              </button>
+              <div class="small mt-2 w-100 fw-semibold text-2lines" [title]="logro.nombre">{{ logro.nombre }}</div>
+              <small class="text-muted">{{ logro.createdAt ? (logro.createdAt | date:'dd/MM/yyyy') : 'Sin fecha' }}</small>
+            </div>
+          </div>
+        </div>
+        <!-- Mensaje cuando no hay logros -->
+        <div *ngIf="logros.length === 0" class="text-center py-4">
+          <i class="bi bi-trophy text-muted icon-48"></i>
+          <p class="text-muted mt-2">Aún no has obtenido logros</p>
+        </div>
+      </div>
+    </div>
+  </div>
+  <!-- Modal editar logro -->
+  <div class="modal fade" id="modalEditarLogro" tabindex="-1" data-bs-backdrop="static">
+    <div class="modal-dialog">
+      <div class="modal-content" *ngIf="logroEditar as lg">
+        <div class="modal-header">
+          <h5 class="modal-title">Editar Logro</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"
+            id="editarLogroCerrarBtn"></button>
+        </div>
+        <div class="modal-body">
+          <div class="mb-3">
+            <label class="form-label">Nombre</label>
+            <input class="form-control" [(ngModel)]="lg.nombre" placeholder="Nombre del logro" title="Nombre del logro">
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Icono (URL)</label>
+            <input class="form-control" [(ngModel)]="lg.iconoUrl" placeholder="URL del icono" title="URL del icono">
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+          <button type="button" class="btn btn-primary" (click)="guardarEdicionLogro()">Guardar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

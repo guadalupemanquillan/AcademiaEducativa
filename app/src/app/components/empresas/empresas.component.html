@@ -1,0 +1,84 @@
+<div class="row g-0">
+  <!-- Encabezado de acciones: solo en modo lista -->
+  <div class="col-12 px-0">
+    <div class="card shadow-sm mx-4">
+      <div class="card-header bg-primary-subtle text-primary-emphasis">
+        <h5 class="mb-0">Empresas</h5>
+      </div>
+      <div class="card-body">
+        <div class="d-flex align-items-center gap-3 mb-2 flex-wrap">
+          <div class="filter-inline">
+            <label class="form-label" for="buscarEmpresa">Buscar:</label>
+            <div class="position-relative">
+              <input id="buscarEmpresa" type="text" class="form-control search-input" placeholder="Buscar por nombre" [(ngModel)]="empresasFiltro" title="Buscar por nombre"
+                (input)="onBuscarInput()" (focus)="onBuscarInput()" (keydown)="onBuscarKeyDown($event)"
+                (blur)="mostrarSugerencias=false">
+              <div class="dropdown-menu show w-100" *ngIf="mostrarSugerencias && sugerencias.length">
+                <button type="button" class="dropdown-item" *ngFor="let sug of sugerencias; let i = index"
+                  [class.active]="i === highlightedIndex" (mousedown)="seleccionarEmpresaSug(sug)">{{ sug.nombre }}</button>
+              </div>
+            </div>
+          </div>
+          <div class="ms-auto">
+            <button class="btn btn-brand fw-semibold d-inline-flex align-items-center" data-bs-toggle="modal" data-bs-target="#modalEmpresa"
+              (click)="abrirCrear()" title="Crear nueva empresa"><i class="bi bi-plus-lg me-2" aria-hidden="true"></i><span>Crear nueva empresa</span></button>
+          </div>
+        </div>
+        <div class="w-100 border-top border-1 border-secondary-subtle shadow-sm my-3"></div>
+        <div *ngIf="!loading">
+          <div class="row g-3">
+            <div class="col-12 col-sm-6 col-lg-4 col-xl-3" *ngFor="let e of empresasFiltradas; trackBy: trackEmpresa">
+              <div class="card shadow-sm h-100">
+                <div class="card-body d-flex flex-column align-items-center text-center">
+                  <div class="rounded border bg-light d-flex align-items-center justify-content-center mb-3" style="width: 120px; height: 120px;">
+                    <ng-container *ngIf="e.imagen; else noCardImg">
+                      <img [src]="e.imagen" alt="imagen" class="object-fit-contain" style="max-width: 100%; max-height: 100%;">
+                    </ng-container>
+                    <ng-template #noCardImg>
+                      <i class="bi bi-image text-muted fs-1"></i>
+                    </ng-template>
+                  </div>
+                  <div class="fw-semibold text-truncate w-100" title="{{ e.nombre }}">{{ e.nombre }}</div>
+                  <div class="d-flex align-items-center gap-3 mt-3">
+                    <button class="btn btn-outline-primary btn-sm" data-bs-toggle="modal" data-bs-target="#modalEmpresa" (click)="abrirEditar(e)" title="Editar">
+                      <i class="bi bi-pencil-fill"></i>
+                    </button>
+                    <button class="btn btn-outline-danger btn-sm" (click)="confirmarEliminarEmpresa(e)" title="Eliminar">
+                      <i class="bi bi-trash3-fill"></i>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <!-- Modal Crear / Editar -->
+  <div class="modal fade" id="modalEmpresa" tabindex="-1" data-bs-backdrop="static">
+    <div class="modal-dialog">
+      <div class="modal-content" *ngIf="empresaForm">
+        <div class="modal-header">
+          <h5 class="modal-title">{{ modoForm === 'crear' ? 'Crear Empresa' : 'Editar Empresa' }}</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <div class="mb-3">
+            <label class="form-label">Nombre</label>
+            <input class="form-control" [(ngModel)]="empresaForm.nombre" placeholder="Nombre de la empresa" title="Nombre de la empresa">
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Imagen (URL)</label>
+            <input class="form-control" [(ngModel)]="empresaForm.imagen" placeholder="URL de la imagen" title="URL de la imagen">
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+          <button type="button" class="btn btn-primary" (click)="guardarForm()">{{ modoForm === 'crear' ? 'Crear' :
+            'Guardar' }}</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  
